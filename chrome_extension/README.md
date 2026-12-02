@@ -43,7 +43,7 @@ An enterprise-grade Chrome extension that injects an **autonomous AI healing cop
 3. **Step 3 (Execute Autonomous Repair):**
    - Click **`[ 🚀 1-Click Autonomous Heal & Re-run CI ]`** right inside GitHub!
    - The button spins and turns emerald: `✓ Healed & Sandbox Verified in 19.4s!`.
-   - Click **`[ 🌐 Full Dashboard ]`** to show the live platform on EC2 (`http://3.7.74.195:8000`).
+   - Click **`[ 🌐 Full Dashboard ]`** to show the live platform on EC2 (`http://16.178.48.246:8000`).
 
 ---
 

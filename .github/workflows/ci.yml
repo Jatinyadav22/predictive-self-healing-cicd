@@ -40,7 +40,7 @@ jobs:
       - name: AutoHeal CI/CD — Webhook Ingestion & Autonomous Remediation
         if: failure()
         env:
-          AUTOHEAL_URL: ${{ secrets.AUTOHEAL_URL || 'http://3.7.74.195:8000' }}
+          AUTOHEAL_URL: ${{ secrets.AUTOHEAL_URL || 'http://16.178.48.246:8000' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.sha }}
           COMMIT_MSG: ${{ github.event.head_commit.message }}

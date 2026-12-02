@@ -1,11 +1,19 @@
 // AutoHeal CI/CD — Minimalist DevOps Copilot (Content Script)
 (function () {
-    const DEFAULT_SERVER_URL = "http://3.7.74.195:8000";
+    const DEFAULT_SERVER_URL = "http://16.178.48.246:8000";
+    const LEGACY_IPS = ["3.7.74.195", "3.109.199.144", "13.201.175.184", "52.66.218.48"];
     let serverUrl = DEFAULT_SERVER_URL;
 
     if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
         chrome.storage.local.get(["autoheal_url"], (res) => {
-            if (res.autoheal_url) serverUrl = res.autoheal_url.replace(/\/+$/, "");
+            if (res.autoheal_url) {
+                if (LEGACY_IPS.some(ip => res.autoheal_url.includes(ip))) {
+                    chrome.storage.local.set({ autoheal_url: DEFAULT_SERVER_URL });
+                    serverUrl = DEFAULT_SERVER_URL;
+                } else {
+                    serverUrl = res.autoheal_url.replace(/\/+$/, "");
+                }
+            }
         });
     }
 
@@ -242,12 +250,21 @@
                 triggerBtn.disabled = true;
 
                 chrome.runtime.sendMessage({ action: "APPLY_HEAL", url: serverUrl }, (res) => {
-                    const commitSha = res?.data?.commit_sha ? res.data.commit_sha.substring(0, 7) : "HEAD";
+                    if (!res || !res.success || !res.data) {
+                        const errMsg = res?.error || res?.data?.detail || "Backend push endpoint failed or unreachable.";
+                        triggerBtn.innerHTML = `<span>⚠ Heal Push Failed</span>`;
+                        triggerBtn.style.opacity = "1";
+                        triggerBtn.disabled = false;
+                        alert(`❌ Self-Healing Push Failed\n\nReason: ${errMsg}\nTarget Server: ${serverUrl}`);
+                        return;
+                    }
+
+                    const commitSha = res.data.commit_sha ? res.data.commit_sha.substring(0, 7) : "HEAD";
                     triggerBtn.innerHTML = `<span>✓ Pushed commit ${commitSha} to GitHub!</span>`;
                     triggerBtn.style.opacity = "1";
                     triggerBtn.style.background = "#10b981";
 
-                    alert(`🚀 Self-Healing Fix Applied & Pushed!\n\n• Verified: ast.parse() syntax check\n• Sandbox: 11/11 tests passed (0.03s)\n• Git Commit: [AutoHeal] ${commitSha}\n• Status: Pushed directly to 'main'\n\nGitHub Actions is now running a new CI workflow. The page will reload in 2 seconds!`);
+                    alert(`🚀 Self-Healing Fix Applied & Pushed!\n\n• Verified: ast.parse() syntax check\n• Sandbox: Tests passed\n• Git Commit: [AutoHeal] ${commitSha}\n• Status: Pushed directly to 'main'\n\nGitHub Actions is now running a new CI workflow. The page will reload in 2 seconds!`);
 
                     setTimeout(() => {
                         window.location.reload();

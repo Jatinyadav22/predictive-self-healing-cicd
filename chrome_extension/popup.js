@@ -1,6 +1,7 @@
 // AutoHeal CI/CD — Extension Toolbar Popup Script
 document.addEventListener("DOMContentLoaded", () => {
-    const DEFAULT_URL = "http://3.7.74.195:8000";
+    const DEFAULT_URL = "http://16.178.48.246:8000";
+    const LEGACY_IPS = ["3.7.74.195", "3.109.199.144", "13.201.175.184", "52.66.218.48"];
     const statusElem = document.getElementById("server-status");
     const ipElem = document.getElementById("server-ip");
     const backendInput = document.getElementById("backend-input");
@@ -8,9 +9,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const openDashBtn = document.getElementById("open-dashboard-btn");
     const testBtn = document.getElementById("test-connection-btn");
 
-    // Load saved server address
+    // Load saved server address (auto-migrating stale legacy IPs to current EC2)
     chrome.storage.local.get(["autoheal_url"], (result) => {
-        const url = result.autoheal_url || DEFAULT_URL;
+        let url = result.autoheal_url || DEFAULT_URL;
+        if (LEGACY_IPS.some(ip => url.includes(ip))) {
+            url = DEFAULT_URL;
+            chrome.storage.local.set({ autoheal_url: DEFAULT_URL });
+        }
         backendInput.value = url;
         ipElem.textContent = url.replace(/^https?:\/\//, "");
         checkServerHealth(url);

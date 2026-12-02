@@ -25,7 +25,7 @@
   ],
   "host_permissions": [
     "https://github.com/*",
-    "http://3.7.74.195:8000/*",
+    "http://16.178.48.246:8000/*",
     "http://localhost:8000/*"
   ],
   "content_scripts": [
