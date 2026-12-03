@@ -24,7 +24,7 @@ def calculate_tax(amount: float, state: str = "DEFAULT") -> float:
     rate = rates.get(state.upper(), rates["DEFAULT"])
     return round(amount * rate, 2)
 
-
+def apply_discount(total: float, discount_percent: float) -> float:
     if total < 0:
         raise ValueError("Total cannot be negative")
     if discount_percent < 0 or discount_percent > 100:
